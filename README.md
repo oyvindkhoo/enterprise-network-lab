@@ -1,8 +1,8 @@
-**Why I built this:** I passed my CCNA in December 2026 and wanted to put it into practice. Instead of separate exercises for each topic, I built one network where switching, routing, redundancy, services and security all have to work together, then tested it and wrote up what broke.
-
 # Enterprise Network Lab: HQ + Branch
 
 A two-site company network built in Cisco Packet Tracer: a redundant HQ campus and a small branch office, connected over a simulated internet with a GRE tunnel. It covers segmentation, high availability, dynamic routing, NAT, and Layer 2 security. 22 of 23 planned tests passed (one not run), and four faults are written up from symptom to fix.
+
+**Why I built this:** I passed my CCNA in December 2026 and wanted to put it into practice. Instead of separate exercises for each topic, I built one network where switching, routing, redundancy, services and security all have to work together, then tested it and wrote up what broke.
 
 ![Topology](diagrams/topology.svg)
 
@@ -25,6 +25,18 @@ A two-site company network built in Cisco Packet Tracer: a redundant HQ campus a
 - **Branch:** `R-BR` (router-on-a-stick, NAT, GRE) → `SW-BR` access switch → staff and guest PCs
 
 Full addressing: [docs/ip-plan.md](docs/ip-plan.md)
+
+## Design decisions
+
+| Decision | Why |
+|---|---|
+| Gateways on two distribution switches with HSRP | Users keep their gateway if one switch fails |
+| HSRP active switch and STP root matched per VLAN | Traffic takes the direct path, and both switches do useful work |
+| Single OSPF area | The network is small, so more areas would add complexity without a benefit |
+| GRE between the sites | OSPF runs across it, so new subnets are learned without adding static routes |
+| Guest rules applied where guest traffic enters | Unwanted traffic is dropped before it is routed |
+| Unused VLAN as the native VLAN | No user traffic is untagged, which reduces the risk of VLAN hopping |
+| Guest Wi-Fi port left out of port security | Many devices share that port, so a one-address limit would block real guests |
 
 ## Repository layout
 
@@ -54,11 +66,13 @@ All tests and results are in [docs/test-plan.md](docs/test-plan.md). Highlights:
 3. [Branch cannot reach HQ: OSPF area mismatch on the GRE tunnel](docs/troubleshooting/03-ospf-area-mismatch-on-tunnel.md)
 4. [Guest isolation lost after reopening the lab: ACL bindings not saved](docs/troubleshooting/04-guest-isolation-lost-after-reopening.md)
 
-## What I'd do next
+## Possible improvements
 
-- Add Dynamic ARP Inspection on the user VLANs
-- Rebuild the branch in Cisco Modeling Labs (real IOS) and automate config backups with Python/Netmiko
-- Protect the GRE tunnel with IPsec, and add IPv6 dual-stack
+- **Encrypt the tunnel with IPsec.** GRE does not encrypt, so traffic between sites could be read on a real internet link.
+- **Add a second internet link at HQ.** HQ survives losing a distribution switch, but R-HQ and its ISP link are still single points of failure.
+- **Move admin logins to RADIUS.** Central accounts are easier to manage than the same local user on every device.
+- **Add Dynamic ARP Inspection** on the user VLANs, to stop devices impersonating the gateway.
+- **Automate config backups** with Python and Ansible. This is the focus of my next project.
 
 ## Tools
 
