@@ -1,3 +1,5 @@
+**Why I built this:** I passed my CCNA in December 2026 and wanted to put it into practice. Instead of separate exercises for each topic, I built one network where switching, routing, redundancy, services and security all have to work together, then tested it and wrote up what broke.
+
 # Enterprise Network Lab: HQ + Branch
 
 A two-site company network built in Cisco Packet Tracer: a redundant HQ campus and a small branch office, connected over a simulated internet with a GRE tunnel. It covers segmentation, high availability, dynamic routing, NAT, and Layer 2 security. 22 of 23 planned tests passed (one not run), and four faults are written up from symptom to fix.
